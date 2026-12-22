@@ -10,6 +10,7 @@
   <a href="https://github.com/grossIt/exact-cp/actions/workflows/tests.yml"><img src="https://github.com/grossIt/exact-cp/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="https://exact-cp.readthedocs.io/"><img src="https://readthedocs.org/projects/exact-cp/badge/?version=latest" alt="Documentation"></a>
   <a href="https://pypi.org/project/exact-cp/"><img src="https://img.shields.io/pypi/v/exact-cp.svg?color=de6242" alt="PyPI version"></a>
+  <a href="https://doi.org/10.5281/zenodo.25528771"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25528771-1f5082.svg" alt="DOI 10.5281/zenodo.25528771"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/pypi/pyversions/exact-cp.svg?color=3776ab&logo=python&logoColor=white" alt="Supported Python versions"></a>
   <a href="https://numpy.org"><img src="https://img.shields.io/badge/needs%20only-NumPy-013243.svg?logo=numpy" alt="Needs only NumPy"></a>
   <a href="LICENSE"><img src="https://img.shields.io/pypi/l/exact-cp.svg?color=green" alt="MIT license"></a>
@@ -188,6 +189,19 @@ The method is described in a paper in preparation:
   title  = {Exact Critical Plane Search for a Class of Damage Criteria under General Load Histories},
   note   = {In preparation},
   year   = {2026}
+}
+```
+
+The software, with the data of the study, is archived on Zenodo. This DOI always leads to the latest version, and each
+version has its own there:
+
+```bibtex
+@software{grossi2026exactcp,
+  author    = {Grossi, Tommaso and Chiocca, Andrea and Sgamma, Michele},
+  title     = {exact-cp: exact critical planes for multiaxial fatigue},
+  publisher = {Zenodo},
+  year      = {2026},
+  doi       = {10.5281/zenodo.25528771}
 }
 ```
 
