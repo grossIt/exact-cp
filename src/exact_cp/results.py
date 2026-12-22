@@ -27,8 +27,10 @@ class CriticalPlane:
     notes : tuple of str
         Empty, unless a hypothesis of the method fails on the returned plane or is not certified on every plane before
         the search (see ``Criterion.sigma_floor``).
-    candidates, candidate_damage : numpy.ndarray or None
-        Normals (C, 3) of all candidates and their damage (C,). Filled only with ``return_candidates=True``.
+    candidates : numpy.ndarray or None
+        Normals of all candidates, shape (C, 3). Filled only with ``return_candidates=True``.
+    candidate_damage : numpy.ndarray or None
+        Damage of all candidates, shape (C,). Filled only with ``return_candidates=True``.
     resultant_tail : float
         Diagnostic: the largest relative size, over the branches and charts, of the resultant coefficients beyond the
         degree bound. They vanish in exact arithmetic: rounding level for generic data, inf where a resultant vanishes
@@ -51,7 +53,7 @@ class CriticalPlane:
 
     @property
     def angles(self) -> tuple[float, float]:
-        """(theta, phi) of the normal in degrees: polar angle from the z axis and azimuth from the x axis."""
+        """Angles (theta, phi) of the normal in degrees, the polar angle from z and the azimuth from x."""
         n = self.normal
         return float(np.degrees(np.arccos(np.clip(n[2], -1.0, 1.0)))), float(np.degrees(np.arctan2(n[1], n[0])))
 
@@ -83,10 +85,14 @@ class CriticalPlanes:
         Number of candidate planes of each point, shape (P,).
     notes : tuple of tuple of str
         Notes of each point, as in `CriticalPlane`.
-    candidates, candidate_damage : tuple of numpy.ndarray or None
-        Candidates of each point and their damage. Filled only with ``return_candidates=True``.
-    resultant_tail, resolved : numpy.ndarray
-        Diagnostics of each point, shape (P,), as in `CriticalPlane`.
+    candidates : tuple of numpy.ndarray or None
+        Candidates of each point. Filled only with ``return_candidates=True``.
+    candidate_damage : tuple of numpy.ndarray or None
+        Damage of the candidates of each point. Filled only with ``return_candidates=True``.
+    resultant_tail : numpy.ndarray
+        Diagnostic of each point, shape (P,), as in `CriticalPlane`.
+    resolved : numpy.ndarray
+        Diagnostic of each point, shape (P,), as in `CriticalPlane`.
     """
 
     criterion: str

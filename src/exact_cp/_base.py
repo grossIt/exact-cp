@@ -215,10 +215,14 @@ class Criterion:
     ----------
     name : str
         Name of the criterion, as it appears in the results.
-    range_name, range_kind : str
-        The range tensor of the criterion and its kind, "strain" or "stress". The branches use its principal frame.
-    second_range_name, second_range_kind : str or None
-        The second range tensor, for the criteria that use one.
+    range_name : str
+        Name of the range tensor of the criterion. The branches use its principal frame.
+    range_kind : str
+        Its kind, "strain" or "stress".
+    second_range_name : str or None
+        Name of the second range tensor, for the criteria that use one.
+    second_range_kind : str or None
+        Its kind, "strain" or "stress".
     uses_stresses : bool
         False for a criterion built on ranges only (Liu).
     chunk_size : int

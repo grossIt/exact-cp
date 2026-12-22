@@ -201,8 +201,8 @@ class Matake(Findley):
     -----
     Matake (1977) takes the plane of maximum shear stress amplitude, on which k is calibrated. On the plane that
     maximizes the parameter the calibration is not reproduced: at the fully reversed limits the maximum is
-    (k + sqrt(1 + k^2)) / (1 + k) t_-1 in bending and sqrt(1 + k^2) t_-1 in torsion (+3.4% and +4.4% at t_-1 / f_-1 =
-    0.65).
+    ``(k + sqrt(1 + k**2)) / (1 + k) * t_minus1`` in bending and ``sqrt(1 + k**2) * t_minus1`` in torsion (+3.4% and
+    +4.4% at ``t_minus1 / f_minus1 = 0.65``).
     """
 
     name = "Matake"
@@ -226,8 +226,8 @@ class McDiarmid(Findley):
     Notes
     -----
     McDiarmid (1991) takes the plane of maximum shear stress amplitude, on which his constants rest. On the plane that
-    maximizes the parameter, fully reversed torsion at t_-1 gives sqrt(1 + k^2) t_-1, so the calibration is not
-    reproduced.
+    maximizes the parameter, fully reversed torsion at ``t_minus1`` gives ``sqrt(1 + k**2) * t_minus1``, so the
+    calibration is not reproduced.
     """
 
     name = "McDiarmid"
@@ -296,8 +296,8 @@ class LiuVSE(Criterion):
 
     Notes
     -----
-    The damage is the total work on the selected plane (Liu 1993, Eqs. 8 and 9, Type A), so `objective`, the selected
-    work, differs from `damage`. The shear-work factor follows Table 1 of the exact-cp paper. No load cases are needed.
+    The damage is the total work on the selected plane (Liu 1993, Eqs. 8 and 9, Type A), so ``objective``, the selected
+    work, differs from ``damage``. The shear-work factor follows Table 1 of the exact-cp paper. No load cases are needed.
     """
 
     range_name, range_kind = "strain_range", "strain"
@@ -396,8 +396,8 @@ class ModifiedKBM(Criterion):
 
     Notes
     -----
-    No hypothesis on sigma_nn,max. Where the factor of |Delta eps_nn| is negative, the maximizer can sit on the cone
-    Delta eps_nn = 0, where the parameter reduces to Delta gamma / 2; its stationary points along the cone lie in the
+    No hypothesis on ``sigma_nn,max``. Where the factor of ``|Delta eps_nn|`` is negative, the maximizer can sit on the
+    cone ``Delta eps_nn = 0``, where the parameter reduces to ``Delta gamma / 2``; its stationary points along the cone lie in the
     principal coordinate planes (with repeated principal values, those points carry its constant value), and they are
     among the candidates. Li et al. take the plane of maximum shear strain range; this is the maximum-damage form.
     Resultant degree 80: real roots by the Chebyshev route of the engine.
@@ -429,7 +429,7 @@ class ModifiedKBM(Criterion):
 
 
 class ModifiedSWT(Criterion):
-    """Modified Smith-Watson-Topper parameter (Zhu et al. 2018, Eq. 13), on the strain range and the stress range.
+    """Modified Smith-Watson-Topper parameter (Zhu et al. 2018, Equation 13), on the strain range and the stress range.
 
     The parameter is ``2 * a * <sigma_nn,max> * |Delta eps_nn| + (1 - a) * Delta gamma * Delta tau / 2``.
 
