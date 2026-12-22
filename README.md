@@ -14,7 +14,6 @@
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/pypi/pyversions/exact-cp.svg?color=3776ab&logo=python&logoColor=white" alt="Supported Python versions"></a>
   <a href="https://numpy.org"><img src="https://img.shields.io/badge/needs%20only-NumPy-013243.svg?logo=numpy" alt="Needs only NumPy"></a>
   <a href="LICENSE"><img src="https://img.shields.io/pypi/l/exact-cp.svg?color=green" alt="MIT license"></a>
-  <br>
   <a href="https://peps.python.org/pep-0561/"><img src="https://img.shields.io/badge/typing-typed-1f5082.svg" alt="Typed"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
   <a href="https://github.com/astral-sh/uv"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json" alt="uv"></a>
