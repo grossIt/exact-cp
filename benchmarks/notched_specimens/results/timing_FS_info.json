@@ -1,0 +1,34 @@
+{
+ "n_points": 240,
+ "n_cases": 36,
+ "machine": "Intel(R) Core(TM) i7-3930K CPU @ 3.20GHz",
+ "platform": "Windows-10-10.0.18363-SP0",
+ "python": "3.12.16",
+ "numpy": "2.5.5",
+ "pruning": {
+  "A1": {
+   "branches": 1518,
+   "pruned_share": 0.4426877470355731,
+   "ms_per_point": 54.43772833483914,
+   "ms_per_point_no_pruning": 102.53696000824372
+  },
+  "A3": {
+   "branches": 1172,
+   "pruned_share": 0.0,
+   "ms_per_point": 94.51434332877398,
+   "ms_per_point_no_pruning": 94.72751999273896
+  },
+  "B1": {
+   "branches": 494,
+   "pruned_share": 0.020242914979757054,
+   "ms_per_point": 32.509076657394566,
+   "ms_per_point_no_pruning": 33.01789166095356
+  },
+  "B3": {
+   "branches": 240,
+   "pruned_share": 0.0,
+   "ms_per_point": 16.553749997789662,
+   "ms_per_point_no_pruning": 16.554208332672715
+  }
+ }
+}
