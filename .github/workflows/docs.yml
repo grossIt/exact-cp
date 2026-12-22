@@ -1,0 +1,50 @@
+# The website https://grossit.github.io/exact-cp/, built by pdoc from the docstrings of the released version. It follows a
+# successful release.yml instead of running inside it, because GitHub Pages accepts deployments from main and not from a
+# tag. Started by hand it builds main. A private repository builds the pages and does not publish them.
+name: docs
+
+on:
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'release' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: |
+          version=$(uv run python -c "import exact_cp; print(exact_cp.__version__)")
+          uv run --group docs pdoc -d numpy --footer-text "exact-cp $version" -o site exact_cp
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+  deploy:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
