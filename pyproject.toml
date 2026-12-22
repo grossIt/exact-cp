@@ -25,7 +25,7 @@ classifiers = [
 ]
 
 [project.urls]
-Documentation = "https://grossit.github.io/exact-cp/"
+Documentation = "https://exact-cp.readthedocs.io/"
 Repository = "https://github.com/grossIt/exact-cp"
 Issues = "https://github.com/grossIt/exact-cp/issues"
 
@@ -34,8 +34,8 @@ reference = ["scipy>=1.10"]
 
 [dependency-groups]
 dev = ["pytest>=8.0", "scipy>=1.10", "sympy>=1.12"]
-# API pages from the docstrings: uv run --group docs pdoc -d numpy exact_cp
-docs = ["pdoc>=15.0"]
+# the documentation site: uv run --group docs sphinx-build docs docs/_build
+docs = ["sphinx>=8.1", "sphinx-rtd-theme>=3.0", "myst-parser>=4.0", "sphinx-copybutton>=0.5"]
 # benchmarks/: comparison with SeAn-CP (published package, pinned) and plane scans, notched-specimen study,
 # symbolic verification of the theory (SymPy)
 benchmarks = [

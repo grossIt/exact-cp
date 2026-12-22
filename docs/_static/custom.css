@@ -1,0 +1,3 @@
+/* wider text, and tables that wrap instead of being cut */
+.wy-nav-content { max-width: 1000px; }
+.wy-table-responsive table td, .wy-table-responsive table th { white-space: normal; }

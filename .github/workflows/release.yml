@@ -1,4 +1,5 @@
-# Publishing a GitHub release tests its tag, builds the package and uploads it to PyPI; docs.yml then updates the website.
+# Publishing a GitHub release tests its tag, builds the package and uploads it to PyPI. Read the Docs
+# builds the website by itself (.readthedocs.yaml).
 # Started by hand it is a rehearsal: everything runs except the upload. A private repository never uploads.
 #
 # PyPI accepts the upload because it trusts this workflow (https://docs.pypi.org/trusted-publishers/): repository

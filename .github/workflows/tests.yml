@@ -31,7 +31,7 @@ jobs:
           cat sdist.txt
           if grep -vE '^$|^(src|src/exact_cp|tests)(/|$)|^(README\.md|LICENSE|pyproject\.toml|PKG-INFO|\.gitignore)$' sdist.txt; then exit 1; fi
       - run: uvx twine check --strict dist/*
-      - run: uv run --group docs pdoc -d numpy -o site exact_cp
+      - run: uv run --group docs sphinx-build -W --keep-going docs site
 
   fast:
     runs-on: ubuntu-latest

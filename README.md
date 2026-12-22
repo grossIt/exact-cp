@@ -102,11 +102,11 @@ planes you like.
 
 ## Documentation
 
-The docstrings are the reference: every public function describes its parameters, results and errors, and has an example
-that the tests run. Use `help(ecp.fatemi_socie)`, or browse the same pages in HTML from a clone:
+Every public function describes its parameters, results and errors, and has an example that the tests run: see
+`help(ecp.fatemi_socie)`. The documentation site collects the guide and this reference. To build it from a clone:
 
 ```bash
-uv run --group docs pdoc -d numpy exact_cp
+uv run --group docs sphinx-build docs docs/_build
 ```
 
 ## Good to know
@@ -135,7 +135,7 @@ uv run --group docs pdoc -d numpy exact_cp
    added to the list.
 5. **Selection.** The damage parameter is evaluated on every candidate, the best few are polished, and the largest wins.
 
-In exact arithmetic the list always contains a critical plane, under the hypotheses above. In double precision,
+In exact arithmetic the list always contains a critical plane, under the hypotheses of "Good to know". In double precision,
 degenerate data (uniaxial, equibiaxial, hydrostatic and the like) are recognized and solved a second time with a tiny
 perturbation; the candidates are always evaluated on the original data. `result.resultant_tail` and `result.resolved`
 report when that happened.

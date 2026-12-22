@@ -7,3 +7,4 @@ build/
 *.egg-info/
 benchmarks/adversarial/*.pkl
 benchmarks/adversarial/*.log
+docs/_build/
