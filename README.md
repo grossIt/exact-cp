@@ -10,9 +10,9 @@
   <a href="https://github.com/grossIt/exact-cp/actions/workflows/tests.yml"><img src="https://github.com/grossIt/exact-cp/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <a href="https://exact-cp.readthedocs.io/"><img src="https://readthedocs.org/projects/exact-cp/badge/?version=latest" alt="Documentation"></a>
   <a href="https://pypi.org/project/exact-cp/"><img src="https://img.shields.io/pypi/v/exact-cp.svg?color=de6242" alt="PyPI version"></a>
-  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%20to%203.13-3776ab.svg?logo=python&logoColor=white" alt="Python 3.10 to 3.13"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/pypi/pyversions/exact-cp.svg?color=3776ab&logo=python&logoColor=white" alt="Supported Python versions"></a>
   <a href="https://numpy.org"><img src="https://img.shields.io/badge/needs%20only-NumPy-013243.svg?logo=numpy" alt="Needs only NumPy"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/pypi/l/exact-cp.svg?color=green" alt="MIT license"></a>
   <br>
   <a href="https://peps.python.org/pep-0561/"><img src="https://img.shields.io/badge/typing-typed-1f5082.svg" alt="Typed"></a>
   <a href="https://github.com/astral-sh/ruff"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
