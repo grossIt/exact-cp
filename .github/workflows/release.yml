@@ -1,0 +1,59 @@
+# Publishing a GitHub release tests its tag, builds the package and uploads it to PyPI; docs.yml then updates the website.
+# Started by hand it is a rehearsal: everything runs except the upload. A private repository never uploads.
+#
+# PyPI accepts the upload because it trusts this workflow (https://docs.pypi.org/trusted-publishers/): repository
+# grossIt/exact-cp, workflow release.yml, environment pypi. No token is stored.
+name: release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+      - run: uv build
+      - name: The tag is the version of the package
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test -f "dist/exact_cp-${TAG#v}-py3-none-any.whl" && test "$TAG" = "v${TAG#v}"
+      - name: The wheel works on its own
+        run: |
+          uv run --isolated --no-project --with dist/*.whl python -c "
+          import exact_cp as ecp
+          r = ecp.findley([[[100, 0, 0], [0, 0, 0], [0, 0, 0]]], ecp.from_voigt([200, 0, 0, 0, 0, 0]), k=0.3)
+          print(ecp.__version__, ecp.__file__, r)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  pypi:
+    needs: [tests, package]
+    if: github.event_name == 'release' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/exact-cp/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

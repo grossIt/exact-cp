@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 # The full validation (EXACT_CP_FULL=1) is not run here; it takes tens of minutes on a workstation.
@@ -17,7 +18,8 @@ jobs:
       - run: uvx ruff check --select E9,F src tests examples
 
   build:
-    # the wheel holds the package only; the sdist adds the tests and the metadata, nothing else of the repository
+    # the wheel holds the package only; the sdist adds the tests and the metadata, nothing else of the repository.
+    # PyPI must accept the README, and the documentation pages must build
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -28,6 +30,8 @@ jobs:
           tar -tzf dist/*.tar.gz | sed 's#^[^/]*/##' | sort > sdist.txt
           cat sdist.txt
           if grep -vE '^$|^(src|src/exact_cp|tests)(/|$)|^(README\.md|LICENSE|pyproject\.toml|PKG-INFO|\.gitignore)$' sdist.txt; then exit 1; fi
+      - run: uvx twine check --strict dist/*
+      - run: uv run --group docs pdoc -d numpy -o site exact_cp
 
   fast:
     runs-on: ubuntu-latest
