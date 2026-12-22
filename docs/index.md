@@ -13,7 +13,7 @@
 :end-before: "## Quick reference"
 ```
 
-New here? Start from the {doc}`quickstart`. The source code is on [GitHub](https://github.com/grossIt/exact-cp).
+New here? Run `pip install exact-cp`, then follow the {doc}`quickstart`. The source code is on [GitHub](https://github.com/grossIt/exact-cp).
 
 ```{toctree}
 :caption: User guide
