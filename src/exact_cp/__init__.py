@@ -14,7 +14,8 @@ Quick use::
     field.damage, field.normals, field.most_critical
 
 The search finds every stationary plane of the damage parameter by solving two polynomial equations through a
-Sylvester resultant, so the maximum is not limited by a grid. See README.md for the method and its hypotheses.
+Sylvester resultant, so the maximum is not limited by a grid. The method and its
+hypotheses are described at <https://github.com/grossIt/exact-cp>.
 """
 from __future__ import annotations
 

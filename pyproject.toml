@@ -1,12 +1,11 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme>=24.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "exact-cp"
-version = "0.2.0"
+dynamic = ["version", "readme"]
 description = "Exact critical-plane search for multiaxial fatigue criteria under general load histories"
-readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
@@ -20,13 +19,13 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering",
     "Intended Audience :: Science/Research",
 ]
 
 [project.urls]
+Documentation = "https://grossit.github.io/exact-cp/"
 Repository = "https://github.com/grossIt/exact-cp"
 Issues = "https://github.com/grossIt/exact-cp/issues"
 
@@ -46,6 +45,28 @@ benchmarks = [
     "matplotlib>=3.6",
     "seancp @ git+https://github.com/achiocca1/SeAn-CP@a3ade97b47d3c98734f7da34c4d76fc9c112d7ae",
 ]
+
+[tool.hatch.version]
+path = "src/exact_cp/__init__.py"
+
+# PyPI does not resolve the relative links of the README: in the package they point to the files of the released tag
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = 'src="(?!https?:)([^"]+)"'
+replacement = 'src="https://raw.githubusercontent.com/grossIt/exact-cp/v$HFPR_VERSION/\1"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = 'href="(?!https?:|#)([^"]+)"'
+replacement = 'href="https://github.com/grossIt/exact-cp/blob/v$HFPR_VERSION/\1"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?:|#)([^)]+)\)'
+replacement = '](https://github.com/grossIt/exact-cp/blob/v$HFPR_VERSION/\1)'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/exact_cp"]
