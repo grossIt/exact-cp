@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "exact-cp"
+version = "0.2.0"
+description = "Exact critical-plane search for multiaxial fatigue criteria under general load histories"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Tommaso Grossi", email = "tommaso.grossi@santannapisa.it" }]
+dependencies = ["numpy>=1.24"]
+keywords = ["multiaxial fatigue", "critical plane", "Fatemi-Socie", "Findley", "resultant"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+    "Intended Audience :: Science/Research",
+]
+
+[project.urls]
+Repository = "https://github.com/grossIt/exact-cp"
+Issues = "https://github.com/grossIt/exact-cp/issues"
+
+[project.optional-dependencies]
+reference = ["scipy>=1.10"]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "scipy>=1.10", "sympy>=1.12"]
+# API pages from the docstrings: uv run --group docs pdoc -d numpy exact_cp
+docs = ["pdoc>=15.0"]
+# benchmarks/: comparison with SeAn-CP (published package, pinned) and plane scans, notched-specimen study,
+# symbolic verification of the theory (SymPy)
+benchmarks = [
+    "scipy>=1.10",
+    "sympy>=1.12",
+    "pandas>=2.0",
+    "matplotlib>=3.6",
+    "seancp @ git+https://github.com/achiocca1/SeAn-CP@a3ade97b47d3c98734f7da34c4d76fc9c112d7ae",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/exact_cp"]
+
+[tool.hatch.build.targets.sdist]
+# the package, its tests and the metadata; the rest stays in the repository
+include = ["/src/exact_cp", "/tests", "/README.md", "/LICENSE", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
