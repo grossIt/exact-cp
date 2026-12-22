@@ -8,7 +8,8 @@
 
 <p align="center">
   <a href="https://github.com/grossIt/exact-cp/actions/workflows/tests.yml"><img src="https://github.com/grossIt/exact-cp/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="pyproject.toml"><img src="https://img.shields.io/badge/version-0.2.0-de6242.svg" alt="Version 0.2.0"></a>
+  <a href="https://exact-cp.readthedocs.io/"><img src="https://readthedocs.org/projects/exact-cp/badge/?version=latest" alt="Documentation"></a>
+  <a href="https://pypi.org/project/exact-cp/"><img src="https://img.shields.io/pypi/v/exact-cp.svg?color=de6242" alt="PyPI version"></a>
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%20to%203.13-3776ab.svg?logo=python&logoColor=white" alt="Python 3.10 to 3.13"></a>
   <a href="https://numpy.org"><img src="https://img.shields.io/badge/needs%20only-NumPy-013243.svg?logo=numpy" alt="Needs only NumPy"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT license"></a>
@@ -71,11 +72,13 @@ result = ecp.fatemi_socie(stresses, strains=strains, range_rule=LongestChord(on=
 ## Installation
 
 ```bash
-uv add "exact-cp @ git+https://github.com/grossIt/exact-cp"
+pip install exact-cp
 ```
 
-or, with pip, `pip install "exact-cp @ git+https://github.com/grossIt/exact-cp"`. From a clone: `uv sync`, then
-`uv run pytest`.
+or, in a project managed by [uv](https://docs.astral.sh/uv/), `uv add exact-cp`. It needs Python 3.10 or later and NumPy.
+
+For the version under development, `pip install "exact-cp @ git+https://github.com/grossIt/exact-cp"`. To work on the code,
+clone the repository and run `uv sync`, then `uv run pytest`.
 
 ## Criteria
 
@@ -102,12 +105,8 @@ planes you like.
 
 ## Documentation
 
-Every public function describes its parameters, results and errors, and has an example that the tests run: see
-`help(ecp.fatemi_socie)`. The documentation site collects the guide and this reference. To build it from a clone:
-
-```bash
-uv run --group docs sphinx-build docs docs/_build
-```
+The guide and the reference of every function are at **[exact-cp.readthedocs.io](https://exact-cp.readthedocs.io/)**. The
+same reference is in the docstrings, for example `help(ecp.fatemi_socie)`, and the tests run its examples.
 
 ## Good to know
 
