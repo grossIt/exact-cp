@@ -33,13 +33,20 @@ uv run python ksweep_findley.py
 uv run python cases_table.py                               # table of the cases
 uv run python study_all.py ell20 0 256 <workers>           # all criteria (same for v40); then agg_all.py, uq_exceed.py
 uv run python population_run.py ell20 512                  # same for v40; then population_post.py
-OMP_NUM_THREADS=1 uv run python timing.py FS               # and Findley, on an idle machine
+OMP_NUM_THREADS=1 uv run python timing.py FS               # and Findley, SWT, on an idle machine; `timing.py FS exact` times the exact search again and keeps the other rows
+OMP_NUM_THREADS=1 uv run python timing_loadcases.py FS     # time against the number of load cases (about an hour)
 uv run python make_model_images.py
 uv run python nm_misses.py ell20 0 256; uv run python nm_misses.py v40 0 256; uv run python nm_misses.py summary
 uv run python nm_diagnose.py          # after nm_misses.py: why the misses happen
 uv run python accuracy.py                                  # exact against grids and the scan (cases, population)
+uv run python grid_population.py ell20 0 256   # plain scans (10, 5, 2, 1 deg) and SeAn-CP over the population; same for v40, split the range
+uv run python grid_population.py regions       # the same methods at the nodes of the six cases
+uv run python scan_post.py                     # tables and figure data of the comparison (life error: life.py)
 uv run python test_cp_exact.py random 36                   # acceptance: exact search against the reference
 ```
+
+`uv run python run_study.py <log folder> <workers>` runs all of the above except the timings, the model images and
+the acceptance, in that order, as single-thread processes side by side; after a stop the same command goes on.
 
 `<h>` is the history picked by the screening (largest regional deficit). The generalized strain energy dominates the
 cost of `study_all.py`: 20-35 s per point with 12 workers.

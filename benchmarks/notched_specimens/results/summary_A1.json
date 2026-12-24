@@ -7,9 +7,9 @@
  "n_elem": 30957,
  "n_processed": 200,
  "certified": true,
- "f_exact_reg": 0.001798957304435187,
+ "f_exact_reg": 0.0017989573044351868,
  "f_sean_reg": 0.0017054235562196202,
- "e_reg": 0.051993311895155436,
+ "e_reg": 0.051993311895155325,
  "elem_crit": 449293,
  "elem_crit_sean": 456807,
  "f_scan_crit": 0.0017989573044351872,
@@ -23,12 +23,12 @@
   0.001643669487534805,
   0.0003208267755234281
  ],
- "angle_exact_sean_deg": 49.841173401655375,
+ "angle_exact_sean_deg": 49.841173402068726,
  "seancp_same_pair": true,
- "n_candidates": 5725,
+ "n_candidates": 409,
  "notes": [],
- "t_exact_point_s": 0.07484149932861328,
- "t_scan_point_s": 0.5079174041748047,
+ "t_exact_point_s": 0.02580547332763672,
+ "t_scan_point_s": 0.7736332416534424,
  "coef": [
   [
    27.503102229539742,

@@ -6,17 +6,17 @@
  "kF": 0.3,
  "n_processed": 1651,
  "certified": true,
- "f_exact_reg": 235.50253229158446,
+ "f_exact_reg": 235.50253229158437,
  "f_sean_reg": 214.40846577961435,
- "e_reg": 0.08957044455833185,
+ "e_reg": 0.08957044455833152,
  "elem_crit": 449293,
  "elem_crit_sean": 460551,
  "f_scan_crit": 235.50253229158452,
- "rel_exact_scan": -2.220446049250313e-16,
+ "rel_exact_scan": -5.551115123125783e-16,
  "angle_exact_scan_deg": 0.0,
  "f_sean_crit": 194.8800543319664,
- "e_loc": 0.17249274376940393,
- "angle_exact_sean_deg": 41.60637522850703,
+ "e_loc": 0.1724927437694037,
+ "angle_exact_sean_deg": 41.606375228316566,
  "coef": [
   [
    27.503102229539742,
@@ -38,5 +38,5 @@
  "b": 30,
  "n_sean_checked": 28249,
  "active_branch": 17,
- "n_cands_active_branch": 4
+ "n_cands_active_branch": 5
 }

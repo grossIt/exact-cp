@@ -31,15 +31,19 @@ PERTURB_DIRECTION = np.array([[0.61, -0.83, 0.29], [-0.83, -0.47, 0.97], [0.29, 
 
 
 def dot(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    """Scalar product over the last axis, without complex conjugation."""
-    return np.sum(a * b, axis=-1)
+    """Scalar product over the last axis, without complex conjugation (a reduction over an axis of three is slow)."""
+    return a[..., 0] * b[..., 0] + a[..., 1] * b[..., 1] + a[..., 2] * b[..., 2]
 
 
 def cross(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Cross product over the last axis, without the overhead of np.cross on small arrays."""
     a0, a1, a2 = a[..., 0], a[..., 1], a[..., 2]
     b0, b1, b2 = b[..., 0], b[..., 1], b[..., 2]
-    return np.stack([a1 * b2 - a2 * b1, a2 * b0 - a0 * b2, a0 * b1 - a1 * b0], axis=-1)
+    out = np.empty(np.broadcast_shapes(a.shape, b.shape), dtype=np.result_type(a, b))
+    out[..., 0] = a1 * b2 - a2 * b1
+    out[..., 1] = a2 * b0 - a0 * b2
+    out[..., 2] = a0 * b1 - a1 * b0
+    return out
 
 
 def matvec(M: np.ndarray, n: np.ndarray) -> np.ndarray:
@@ -67,7 +71,8 @@ class Branches:
     ``nu_div``: power of n . n that divides a . v exactly beyond the factor of T already dropped (removed at the
     samples, which avoid the cone n . n = 0). ``route``: "fft" (roots of unity, all roots) or "chebyshev" (real roots
     in [-CHEB_HALF_WIDTH, CHEB_HALF_WIDTH], stable for the large degrees of MKBM, modified SWT and generalized strain
-    energy; the three charts make |x|, |y| <= 1 enough).
+    energy; the three charts make |x|, |y| <= 1 enough). ``cases`` (B, k), optional: the load cases of its point that
+    each branch stands for; the engine only carries them along.
     """
 
     kind: str
@@ -81,6 +86,7 @@ class Branches:
     T: np.ndarray | None = None
     nu_div: int = 0
     route: str = "fft"
+    cases: np.ndarray | None = None
 
     def __len__(self) -> int:
         """Number of branches."""
@@ -88,7 +94,8 @@ class Branches:
 
     def take(self, idx) -> "Branches":
         """The branches selected by an index, a slice or an index array."""
-        return replace(self, d=self.d[idx], S=self.S[idx], T=None if self.T is None else self.T[idx])
+        return replace(self, d=self.d[idx], S=self.S[idx], T=None if self.T is None else self.T[idx],
+                       cases=None if self.cases is None else self.cases[idx])
 
     def in_chart(self, perm) -> "Branches":
         """The same branches with the principal axes permuted, so that the last one is the z axis of the chart."""
@@ -201,15 +208,17 @@ def branch_bytes(br: Branches) -> int:
 
 def coefficients_in_y(br: Branches, x: np.ndarray):
     """Coefficients (ascending in y) of p1(x, .) and p2(x, .); x of shape (B, M); results (B, M, m + 1)."""
+    # Both polynomials are sampled at the same nodes, as many as the larger degree needs: the coefficients of the
+    # other one beyond its degree come out as rounding and are left out.
+    size = max(br.m1, br.m2) + 1
+    # With a division by n . n the nodes are rotated off the points y = +-i where it could vanish
+    theta = 0.37 * 2 * np.pi / size if br.nu_div else 0.0
+    y = unit_nodes(size) * np.exp(1j * theta)
+    X = np.repeat(x, size, axis=1)
+    Y = np.broadcast_to(np.tile(y, x.shape[1]), X.shape)
     out = []
-    for m, k in ((br.m1, 0), (br.m2, 1)):
-        # With a division by n . n the nodes are rotated off the points y = +-i where it could vanish
-        theta = 0.37 * 2 * np.pi / (m + 1) if br.nu_div else 0.0
-        y = unit_nodes(m + 1) * np.exp(1j * theta)
-        X = np.repeat(x, m + 1, axis=1)
-        Y = np.tile(y, x.shape[1])[None, :].repeat(len(br), axis=0)
-        vals = br.chart_polys(X, Y)[k].reshape(len(br), x.shape[1], m + 1)
-        c = np.fft.fft(vals, axis=-1) / (m + 1)
+    for vals, m in zip(br.chart_polys(X, Y), (br.m1, br.m2)):
+        c = np.fft.fft(vals.reshape(len(br), x.shape[1], size), axis=-1)[..., :m + 1] / size
         if theta:
             c = c * np.exp(-1j * theta * np.arange(m + 1))
         out.append(c)
@@ -343,7 +352,31 @@ def cheb_chart_points(br: Branches):
 
 
 def polish(br: Branches, idx: np.ndarray, xs: np.ndarray, ys: np.ndarray, steps: int = NEWTON_STEPS):
-    """Gauss-Newton on (p1, p2) from each point.
+    """Gauss-Newton on (p1, p2) from each point; the points that stay finite, as (branch index, x, y)."""
+    x, y = gauss_newton(br, idx, xs, ys, steps)
+    keep = np.isfinite(x) & np.isfinite(y)
+    return idx[keep], x[keep], y[keep]
+
+
+def polish_normals(br: Branches, idx: np.ndarray, n: np.ndarray, chart: np.ndarray,
+                   steps: int = NEWTON_STEPS) -> np.ndarray:
+    """Gauss-Newton from the planes n (C, 3) of the branches ``idx``, each in the chart that found it (``chart``,
+    an index of CHARTS; negative for a plane of a coordinate circle, which is left out). Unit normals (C, 3) in the
+    principal frame, NaN where the iteration fails or was not run."""
+    out = np.full(n.shape, np.nan)
+    for k, perm in enumerate(CHARTS):
+        rows = np.flatnonzero(chart == k)
+        if rows.size == 0:
+            continue
+        m = n[rows][:, list(perm)]
+        x, y = gauss_newton(br.in_chart(perm), idx[rows], m[:, 0] / m[:, 2], m[:, 1] / m[:, 2], steps)
+        pts = np.stack([x, y, np.ones_like(x)], axis=1)
+        out[rows[:, None], list(perm)] = pts / np.linalg.norm(pts, axis=1, keepdims=True)
+    return out
+
+
+def gauss_newton(br: Branches, idx: np.ndarray, xs: np.ndarray, ys: np.ndarray, steps: int = NEWTON_STEPS):
+    """Gauss-Newton on (p1, p2) from each point (x, y) of the branches ``idx``: the final x and y.
 
     The 2x2 step is the Levenberg-Marquardt one, (J^T J + lambda I)^-1 J^T f with lambda = 1e-20 |J|^2, in closed form:
     the Newton step where J is regular, close to the minimum-norm step where J is singular (on a curve of roots).
@@ -367,8 +400,7 @@ def polish(br: Branches, idx: np.ndarray, xs: np.ndarray, ys: np.ndarray, steps:
             ok = np.isfinite(dx) & np.isfinite(dy)
             x[ok, 0] -= dx[ok]
             y[ok, 0] -= dy[ok]
-    keep = np.isfinite(x[:, 0]) & np.isfinite(y[:, 0])
-    return idx[keep], x[keep, 0], y[keep, 0]
+    return x[:, 0], y[:, 0]
 
 
 def circle_points(br: Branches):
@@ -386,14 +418,18 @@ def circle_points(br: Branches):
     return np.concatenate(idx), np.concatenate(ts)
 
 
-def branch_candidates(br: Branches):
+def branch_candidates(br: Branches, refine: bool = True):
     """(branch index, unit normal in the principal frame) of every candidate of every branch, with two diagnostics per
     branch: the largest relative tail of its resultants over the charts (inf for a resultant that vanishes
-    identically) and whether a chart had to be solved again with perturbed data."""
-    owners, normals = [], []
+    identically) and whether a chart had to be solved again with perturbed data. Last, the chart of each candidate
+    (an index of CHARTS, -1 for a plane of a coordinate circle).
+
+    With ``refine`` every chart point comes twice, as found and after Gauss-Newton in its chart; without, as found
+    (the caller then refines the ones it keeps with ``polish_normals``)."""
+    owners, normals, charts = [], [], []
     tails, resolved = np.zeros(len(br)), np.zeros(len(br), dtype=bool)
     solve = cheb_chart_points if br.route == "chebyshev" else fft_chart_points
-    for perm in CHARTS:
+    for k, perm in enumerate(CHARTS):
         chart = br.in_chart(perm)
         idx, xs, ys, tail, again = solve(chart)
         tails = np.maximum(tails, np.where(np.isnan(tail), np.inf, tail))
@@ -402,7 +438,7 @@ def branch_candidates(br: Branches):
         if redo.size:
             i2, x2, y2, _, _ = solve(chart.take(redo).perturbed(PERTURB))
             idx, xs, ys = np.r_[idx, redo[i2]], np.r_[xs, x2], np.r_[ys, y2]
-        if idx.size:
+        if idx.size and refine:
             iq, xq, yq = polish(chart, idx, xs, ys, CHEB_NEWTON_STEPS if br.route == "chebyshev" else NEWTON_STEPS)
             idx, xs, ys = np.r_[idx, iq], np.r_[xs, xq], np.r_[ys, yq]
         ic, tc = circle_points(chart)
@@ -414,5 +450,7 @@ def branch_candidates(br: Branches):
         frame[:, list(perm)] = pts
         owners.append(own)
         normals.append(frame)
+        charts.append(np.r_[np.full(idx.size, k), np.full(ic.size, -1)][good])
     n = np.vstack(normals)
-    return np.concatenate(owners), n / np.linalg.norm(n, axis=1, keepdims=True), tails, resolved
+    return (np.concatenate(owners), n / np.linalg.norm(n, axis=1, keepdims=True), tails, resolved,
+            np.concatenate(charts))

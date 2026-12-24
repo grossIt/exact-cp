@@ -124,7 +124,10 @@ same reference is in the docstrings, for example `help(ecp.fatemi_socie)`, and t
 <br>
 
 1. **Branches.** Each load case gives a smooth branch of the damage parameter. A load case that can never give the
-   maximum normal stress is dropped.
+   maximum normal stress is dropped. For Fatemi-Socie, Smith-Watson-Topper and the Findley family, each branch also has
+   an upper bound, the maximum of a concave function of the squared components of the normal. A branch whose bound is
+   below a value already attained is dropped. Where a plane attains the largest bound, that plane is the critical plane
+   and the search ends there.
 2. **Two polynomials.** On each branch, the condition for a stationary plane becomes two polynomial equations in two
    unknowns: the two curves of the picture.
 3. **One polynomial.** A Sylvester resultant eliminates one unknown, and its real roots lead to the stationary planes.
@@ -132,12 +135,12 @@ same reference is in the docstrings, for example `help(ecp.fatemi_socie)`, and t
    roots of unity and inverted by an FFT or, for the high degrees, sampled at Chebyshev points.
 4. **Special planes.** The planes where a square root vanishes, and those at infinity in the chosen coordinates, are
    added to the list.
-5. **Selection.** The damage parameter is evaluated on every candidate, the best few are polished, and the largest wins.
+5. **Selection.** The candidates are ranked, the best few are polished on the damage parameter, and the largest wins.
 
 In exact arithmetic the list always contains a critical plane, under the hypotheses of "Good to know". In double precision,
 degenerate data (uniaxial, equibiaxial, hydrostatic and the like) are recognized and solved a second time with a tiny
 perturbation; the candidates are always evaluated on the original data. `result.resultant_tail` and `result.resolved`
-report when that happened.
+report when that happened (both are zero at a point settled by the bound of step 1).
 
 </details>
 
@@ -150,7 +153,8 @@ report when that happened.
   (`tests/test_validation.py`; full sizes with `EXACT_CP_FULL=1`).
 - The polynomial degrees are checked symbolically (`tests/test_degrees.py`), and the theory in exact arithmetic
   (`benchmarks/symbolic/`).
-- The defects found by a campaign of about 110 000 adversarial cases are now tests (`tests/test_adversarial.py`).
+- The defects found by two campaigns against an independent implementation of the damage parameters, of about
+  110 000 and 208 000 adversarial cases (`benchmarks/adversarial/`), are now tests (`tests/test_adversarial.py`).
 - `benchmarks/notched_specimens/` holds the study of the paper, and `benchmarks/baselines/` the methods it compares.
 
 </details>
@@ -163,15 +167,24 @@ Time per point on a Windows workstation, with two load cases per point (`benchma
 
 | Criterion | 1 process | 16 workers |
 |---|---|---|
-| Liu (either mode) | 0.6 ms | 0.19 ms |
-| Fatemi-Socie, SWT, Carpinteri-Spagnoli | 1.6 to 1.7 ms | 0.26 to 0.34 ms |
-| Findley, Matake, McDiarmid | 4.5 ms | 0.67 ms |
-| Modified KBM | 14 ms | 5.3 ms |
-| Modified SWT | 135 ms | 18 ms |
-| Generalized strain energy | 235 ms | 29 ms |
+| Smith-Watson-Topper | 0.25 ms | 0.15 ms |
+| Fatemi-Socie | 0.4 ms | 0.16 ms |
+| Liu (either mode) | 0.5 ms | 0.16 ms |
+| Findley, Matake, McDiarmid | 0.7 ms | 0.19 ms |
+| Carpinteri-Spagnoli | 0.9 ms | 0.20 ms |
+| Modified KBM | 11 to 14 ms | 5 ms |
+| Modified SWT | 110 to 135 ms | 15 ms |
+| Generalized strain energy | 190 to 215 ms | 24 ms |
 
-The cost grows linearly with the number of load cases, and quadratically for the generalized strain energy, which pairs
-every load case with every other one.
+For Fatemi-Socie, SWT and the Findley family, the bound of step 1 leaves about one branch per point whatever the
+number of load cases, and at most points it ends the search. On finite element results with 36 load cases per node
+(`benchmarks/notched_specimens/timing.py`, one thread of an Intel i7-3930K) the search takes 1.0 ms per node for
+Fatemi-Socie and SWT and 0.3 ms for Findley. A scan of 1000 planes takes 2.4 ms there and is up to 0.7% low.
+The time hardly changes up to a few tens of load cases, then it grows by 5 to 18 microseconds per load case
+(`timing_loadcases.py`): from 36 to 360 load cases the search costs as much as a scan of 100 (Findley) to 400 planes.
+
+For the other criteria the cost grows linearly with the number of load cases, and quadratically for the generalized
+strain energy, which pairs every load case with every other one.
 
 </details>
 

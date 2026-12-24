@@ -1,0 +1,7 @@
+exact_cp 1.0.0, SeAn-CP a3ade97
+PROP        FS       exact 0.0128461  published 0.0128 (-0.36%)  on the published plane 0.0128455  angle 0.28 deg  refined scan/exact-1 +4.4e-16  three circles deficit 3.8e-09
+PROP        Findley  exact 663.739  published 663 (-0.11%)  on the published plane 663.71  angle 0.74 deg  refined scan/exact-1 +2.2e-16  three circles deficit 2.5e-11
+NON_PROP_1  FS       exact 0.0121553  published 0.0123 (+1.19%)  on the published plane 0.0121537  angle 0.81 deg  refined scan/exact-1 +2.2e-16  three circles deficit 1.5e-05
+NON_PROP_1  Findley  exact 657.881  published 657 (-0.13%)  on the published plane 657.836  angle 1.03 deg  refined scan/exact-1 +0.0e+00  three circles deficit 3.8e-06
+NON_PROP_2  FS       exact 0.00416538  published 0.0042 (+0.83%)  on the published plane 0.00416466  angle 0.95 deg  refined scan/exact-1 +4.4e-16  three circles deficit 3.7e-05
+NON_PROP_2  Findley  exact 537.165  published 536 (-0.22%)  on the published plane 537.071  angle 1.36 deg  refined scan/exact-1 +4.4e-16  three circles deficit 1.7e-05

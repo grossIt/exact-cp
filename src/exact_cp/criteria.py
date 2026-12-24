@@ -25,6 +25,7 @@ from ._base import (
     _Chunk,
     _DEGENERATE,
     _deviator_scale,
+    _dot3,
     _pairs,
     _shear,
     _sigma_max,
@@ -99,7 +100,11 @@ class FatemiSocie(Criterion):
         """Damage parameter on the planes n; see `Criterion._evaluate`."""
         return _shear(n, Mn) * (1 + self.kappa * _sigma_max(n, Sn))
 
-    def _branch_bounds(self, chunk: _Chunk) -> np.ndarray:
+    def _branch_form(self) -> tuple[str, float, float, float]:
+        """tau (1 + kappa sigma), with tau = Delta gamma / 2."""
+        return "shear", 1.0, 0.0, self.kappa
+
+    def _crude_bounds(self, chunk: _Chunk) -> np.ndarray:
         # the shear range is at most half the Tresca distance, and sigma_nn of a load case at most its largest principal value
         """Half the Tresca distance of the strain range, times the factor at the largest principal stress."""
         top = np.linalg.eigvalsh(chunk.S)[..., -1]
@@ -109,7 +114,8 @@ class FatemiSocie(Criterion):
         """One type A branch per kept load case, resultant degree 29."""
         d, scale = _deviator_scale(chunk.w)  # the shear range depends on the deviator only
         p, i = _pairs(chunk.active & (scale > 0)[:, None])  # no deviator: zero on every plane
-        return [(p, E.Branches("A", d[p] / scale[p, None], self.kappa * chunk.S_frame[p, i], _model_fs, 5, 4, 29, 6))]
+        return [(p, E.Branches("A", d[p] / scale[p, None], self.kappa * chunk.frame_of(p, i), _model_fs, 5, 4, 29, 6,
+                               cases=i[:, None]))]
 
 
 class SmithWatsonTopper(Criterion):
@@ -129,15 +135,27 @@ class SmithWatsonTopper(Criterion):
 
     def _evaluate(self, n: np.ndarray, Sn: np.ndarray, Mn: np.ndarray, M2n: np.ndarray | None) -> np.ndarray:
         """Damage parameter on the planes n; see `Criterion._evaluate`."""
-        return _sigma_max(n, Sn) * np.abs(np.sum(Mn * n, axis=-1)) / 2
+        return _sigma_max(n, Sn) * np.abs(_dot3(Mn, n)) / 2
 
     def _branches(self, chunk: _Chunk) -> list[tuple[np.ndarray, E.Branches]]:
         """One type A branch per kept load case that is not at zero stress, resultant degree 13 (bound 16)."""
         scale = np.abs(chunk.w).max(axis=1)
-        Sf = chunk.S_frame
-        s = np.abs(Sf).max(axis=(2, 3))
-        p, i = _pairs(chunk.active & (scale[:, None] > 0) & (s > 0))  # a load case at zero stress gives zero everywhere
-        return [(p, E.Branches("A", chunk.w[p] / scale[p, None], Sf[p, i] / s[p, i, None, None], _model_swt, 4, 3, 16, 4))]
+        p, i = _pairs(chunk.active & (scale[:, None] > 0))
+        Sf = chunk.frame_of(p, i)
+        s = np.abs(Sf).max(axis=(1, 2))
+        keep = s > 0  # a load case at zero stress gives zero everywhere
+        p, i, Sf, s = p[keep], i[keep], Sf[keep], s[keep]
+        return [(p, E.Branches("A", chunk.w[p] / scale[p, None], Sf / s[:, None, None], _model_swt, 4, 3, 16, 4,
+                               cases=i[:, None]))]
+
+    def _branch_form(self) -> tuple[str, float, float, float]:
+        """sigma |Delta eps_nn| / 2."""
+        return "normal", 0.0, 0.0, 0.5
+
+    def _crude_bounds(self, chunk: _Chunk) -> np.ndarray:
+        """Half the largest principal stress, if positive, times the largest modulus of a principal strain range."""
+        top = np.maximum(np.linalg.eigvalsh(chunk.S)[..., -1], 0.0)
+        return np.abs(chunk.w).max(axis=1)[:, None] / 2 * top
 
     def _notes(self, damage: float, sigma_max: float, certified: bool) -> tuple[str, ...]:
         # decided on sigma_nn,max at the returned plane, not on the damage: when the history is compressive on every
@@ -173,7 +191,11 @@ class Findley(Criterion):
         """Damage parameter on the planes n; see `Criterion._evaluate`."""
         return _shear(n, Mn) / 2 + self.k * _sigma_max(n, Sn)
 
-    def _branch_bounds(self, chunk: _Chunk) -> np.ndarray:
+    def _branch_form(self) -> tuple[str, float, float, float]:
+        """tau / 2 + k sigma, with tau = Delta tau."""
+        return "shear", 0.5, self.k, 0.0
+
+    def _crude_bounds(self, chunk: _Chunk) -> np.ndarray:
         """A quarter of the Tresca distance of the stress range, plus k times the largest principal stress."""
         top = np.linalg.eigvalsh(chunk.S)[..., -1]
         return (chunk.w[:, 0] - chunk.w[:, 2])[:, None] / 4 + self.k * top
@@ -183,8 +205,9 @@ class Findley(Criterion):
         """One type B branch per kept load case, resultant degree 36."""
         d, scale = _deviator_scale(chunk.w)
         p, i = _pairs(chunk.active & (scale > 0)[:, None])
-        KS = self.k * chunk.S_frame[p, i] / np.maximum(scale[p, None, None], 1e-300)
-        return [(p, E.Branches("B", d[p] / np.maximum(scale[p, None], 1e-300), KS, _model_findley, 4, 6, 36, 4))]
+        KS = self.k * chunk.frame_of(p, i) / np.maximum(scale[p, None, None], 1e-300)
+        return [(p, E.Branches("B", d[p] / np.maximum(scale[p, None], 1e-300), KS, _model_findley, 4, 6, 36, 4,
+                               cases=i[:, None]))]
 
 
 class Matake(Findley):
@@ -260,6 +283,7 @@ class CarpinteriSpagnoli(Criterion):
     name = "Carpinteri-Spagnoli"
     range_name, range_kind = "stress_range", "stress"
     sigma_floor = 0.0
+    monotone = False  # the square of sigma_nn,max grows with a compressive load case
 
     def __init__(self, f_minus1: float, t_minus1: float) -> None:
         """Check the constants and store them; see the class for their meaning."""
@@ -314,8 +338,8 @@ class LiuVSE(Criterion):
     @staticmethod
     def _works(n: np.ndarray, Mn: np.ndarray, M2n: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Normal work and shear work of the two range tensors on the planes n."""
-        normal = np.sum(Mn * n, axis=-1) * np.sum(M2n * n, axis=-1)
-        shear = np.sum(_tangential(n, Mn) * _tangential(n, M2n), axis=-1)
+        normal = _dot3(Mn, n) * _dot3(M2n, n)
+        shear = _dot3(_tangential(n, Mn), _tangential(n, M2n))
         return normal, shear
 
     def _evaluate(self, n: np.ndarray, Sn: np.ndarray, Mn: np.ndarray, M2n: np.ndarray | None) -> np.ndarray:
@@ -339,7 +363,10 @@ class LiuVSE(Criterion):
         about 1e-9 rad to rounding. A step that moves the plane by more than 1e-6 rad or lowers the objective is undone."""
         if len(n) == 0:
             return n
-        Em, Wm = chunk.M[owners], chunk.M2[owners]
+        # the step does not depend on the units of the two tensors: each is scaled to one (with both at 1e100
+        # times ordinary values their products overflowed, and the plane kept its 1e-9 rad)
+        Em, Wm = (T / np.maximum(np.abs(T).max(axis=(1, 2)), np.finfo(float).tiny)[:, None, None]
+                  for T in (chunk.M[owners], chunk.M2[owners]))
         s = 1.0 if self.mode == "I" else -1.0
         A = np.zeros_like(Em) if self.mode == "I" else (Em @ Wm + Wm @ Em) / 2
         m = n.copy()
@@ -380,7 +407,8 @@ class LiuVSE(Criterion):
         sw = np.abs(W).max(axis=(1, 2))
         p = np.flatnonzero((sd > 0) & (sw > 0))
         model = _model_swt if self.mode == "I" else _model_liu_shear
-        return [(p, E.Branches("A", chunk.w[p] / sd[p, None], W[p] / sw[p, None, None], model, 4, 3, 16, 4))]
+        return [(p, E.Branches("A", chunk.w[p] / sd[p, None], W[p] / sw[p, None, None], model, 4, 3, 16, 4,
+                               cases=np.zeros((p.size, 1), dtype=int)))]
 
 
 # ---------------------------------------------------------------- criteria of the Chebyshev route (high degree)
@@ -417,7 +445,7 @@ class ModifiedKBM(Criterion):
 
     def _evaluate(self, n: np.ndarray, Sn: np.ndarray, Mn: np.ndarray, M2n: np.ndarray | None) -> np.ndarray:
         """Damage parameter on the planes n; see `Criterion._evaluate`."""
-        return _shear(n, Mn) + (1 + _sigma_max(n, Sn) / self.yield_strength) * np.abs(np.sum(Mn * n, axis=-1)) / 2
+        return _shear(n, Mn) + (1 + _sigma_max(n, Sn) / self.yield_strength) * np.abs(_dot3(Mn, n)) / 2
 
     def _branches(self, chunk: _Chunk) -> list[tuple[np.ndarray, E.Branches]]:
         """One type B branch per kept load case, resultant degree 80."""
@@ -425,7 +453,7 @@ class ModifiedKBM(Criterion):
         p, i = _pairs(chunk.active & (scale > 0)[:, None])
         KS = chunk.S_frame[p, i] / self.yield_strength
         return [(p, E.Branches("B", chunk.w[p] / scale[p, None], KS, _model_mkbm, 6, 10, 80, 6, nu_div=1,
-                               route="chebyshev"))]
+                               route="chebyshev", cases=i[:, None]))]
 
 
 class ModifiedSWT(Criterion):
@@ -461,7 +489,7 @@ class ModifiedSWT(Criterion):
         """Damage parameter on the planes n; see `Criterion._evaluate`."""
         if M2n is None:
             raise ValueError("Modified SWT requires stress range (M2n)")
-        normal = 2 * self.a * np.maximum(_sigma_max(n, Sn), 0.0) * np.abs(np.sum(Mn * n, axis=-1))
+        normal = 2 * self.a * np.maximum(_sigma_max(n, Sn), 0.0) * np.abs(_dot3(Mn, n))
         return normal + (1 - self.a) * _shear(n, Mn) * _shear(n, M2n)
 
     def _branches(self, chunk: _Chunk) -> list[tuple[np.ndarray, E.Branches]]:
@@ -484,18 +512,18 @@ class ModifiedSWT(Criterion):
             ss = np.abs(Sf).max(axis=(2, 3))
             p, i = _pairs(chunk.active & positive & swt[:, None])
             out.append((p, E.Branches("A", chunk.w[p] / sd[p, None], Sf[p, i] / ss[p, i, None, None], _model_swt,
-                                      4, 3, 16, 4)))
+                                      4, 3, 16, 4, cases=i[:, None])))
         if self.a == 1:
             return out
         Wh = (W - np.trace(W, axis1=1, axis2=2)[:, None, None] / 3 * np.eye(3)) / np.maximum(sw, 1e-300)[:, None, None]
-        p0 = np.flatnonzero(ok)  # the zero-stress branch of the bracket
+        p0 = np.flatnonzero(ok)  # the zero-stress branch of the bracket (ranked with the first load case: any will do)
         out.append((p0, E.Branches("A", chunk.w[p0] / sd[p0, None], np.zeros((p0.size, 3, 3)), _model_product_a,
-                                   7, 6, 58, 8, T=Wh[p0], route="chebyshev")))
+                                   7, 6, 58, 8, T=Wh[p0], route="chebyshev", cases=np.zeros((p0.size, 1), dtype=int))))
         if self.a > 0:
             p, i = _pairs(chunk.active & positive & ok[:, None])
             Sh = (8 * self.a / (1 - self.a)) * Sf[p, i] / sw[p, None, None]
             out.append((p, E.Branches("B", chunk.w[p] / sd[p, None], Sh, _model_product, 10, 14, 172, 8, T=Wh[p],
-                                      route="chebyshev")))
+                                      route="chebyshev", cases=i[:, None])))
         return out
 
 
@@ -532,7 +560,7 @@ class GeneralizedStrainEnergy(Criterion):
     def _evaluate(self, n: np.ndarray, Sn: np.ndarray, Mn: np.ndarray, M2n: np.ndarray | None) -> np.ndarray:
         """Damage parameter on the planes n; see `Criterion._evaluate`."""
         tau_max = _shear(n[..., None, :], Sn).max(axis=-1)
-        return tau_max * _shear(n, Mn) + self.k * _sigma_max(n, Sn) * np.abs(np.sum(Mn * n, axis=-1)) / 2
+        return tau_max * _shear(n, Mn) + self.k * _sigma_max(n, Sn) * np.abs(_dot3(Mn, n)) / 2
 
     def _branches(self, chunk: _Chunk) -> list[tuple[np.ndarray, E.Branches]]:
         """One type B branch per pair (i, j) of load cases, i for the normal stress and j for the shear stress.
@@ -553,12 +581,12 @@ class GeneralizedStrainEnergy(Criterion):
             p, i = _pairs(chunk.active & none[:, None] & (ss > 0))
             if p.size:
                 out.append((p, E.Branches("A", chunk.w[p] / sd[p, None], Sf[p, i] / ss[p, i, None, None], _model_swt,
-                                          4, 3, 16, 4)))
+                                          4, 3, 16, 4, cases=i[:, None])))
         if self.k == 0:  # no normal term: tau_j Delta gamma / 2 alone, one radical-only branch per load case j
             p, j = _pairs(shear_j)
             Th = dev[p, j] / tau_scale[p, j, None, None]
             out.append((p, E.Branches("A", chunk.w[p] / sd[p, None], np.zeros((p.size, 3, 3)), _model_product_a,
-                                      7, 6, 58, 8, T=Th, route="chebyshev")))
+                                      7, 6, 58, 8, T=Th, route="chebyshev", cases=j[:, None])))
             return out
         # a load case at zero stress has no normal term: tau_j Delta gamma / 2 alone (radical only, type A)
         zero = np.abs(Sf).max(axis=(2, 3)) <= _DEGENERATE * np.maximum(np.abs(Sf).max(axis=(1, 2, 3)), 1e-300)[:, None]
@@ -566,7 +594,7 @@ class GeneralizedStrainEnergy(Criterion):
         if p.size:
             Th = dev[p, j] / tau_scale[p, j, None, None]
             out.append((p, E.Branches("A", chunk.w[p] / sd[p, None], np.zeros((p.size, 3, 3)), _model_product_a,
-                                      7, 6, 58, 8, T=Th, route="chebyshev")))
+                                      7, 6, 58, 8, T=Th, route="chebyshev", cases=np.stack([i, j], axis=1))))
         N = chunk.S.shape[1]
         I, J = np.meshgrid(np.arange(N), np.arange(N), indexing="ij")
         pair = (chunk.active & ~zero)[:, :, None] & shear_j[:, None, :]
@@ -579,5 +607,5 @@ class GeneralizedStrainEnergy(Criterion):
             Sh = 2 * self.k * Sf[p, i] / tau_scale[p, j, None, None]
             m1, m2, delta, div = (8, 14, 140, 1) if same else (10, 14, 172, 0)
             out.append((p, E.Branches("B", chunk.w[p] / sd[p, None], Sh, _model_product, m1, m2, delta, 8, T=Th,
-                                      nu_div=div, route="chebyshev")))
+                                      nu_div=div, route="chebyshev", cases=np.stack([i, j], axis=1))))
         return out

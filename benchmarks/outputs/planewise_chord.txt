@@ -1,0 +1,9 @@
+exact_cp 1.0.0
+300 histories of 16 load cases per row, seed 20261112
+criterion                                history        median     90%     max    >1%  >5 deg
+FS, k_FS = 1 (kappa sigma of order 1)    3D              1.000   1.064   1.179    33%     31%
+FS, k_FS = 1 (kappa sigma of order 1)    free surface    1.000   1.019   1.084    18%     16%
+FS, k_FS = 0.3                           3D              1.000   1.012   1.106    13%     19%
+FS, k_FS = 0.3                           free surface    1.000   1.000   1.103     4%      6%
+Findley, k_F = 0.3                       3D              1.000   1.025   1.113    20%     24%
+Findley, k_F = 0.3                       free surface    1.000   1.005   1.125     7%     11%

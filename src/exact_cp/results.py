@@ -23,7 +23,7 @@ class CriticalPlane:
     load_case : int
         Index of the load case that gives the maximum normal stress on the critical plane.
     n_candidates : int
-        Number of candidate planes on which the damage parameter was evaluated.
+        Number of candidate planes examined; with ``return_candidates=True``, the number of those kept.
     notes : tuple of str
         Empty, unless a hypothesis of the method fails on the returned plane or is not certified on every plane before
         the search (see ``Criterion.sigma_floor``).
@@ -34,7 +34,8 @@ class CriticalPlane:
     resultant_tail : float
         Diagnostic: the largest relative size, over the branches and charts, of the resultant coefficients beyond the
         degree bound. They vanish in exact arithmetic: rounding level for generic data, inf where a resultant vanishes
-        identically.
+        identically. Zero at a point that an upper bound settles, where no polynomial is solved (see
+        ``Criterion.stop_at_bound``).
     resolved : int
         Diagnostic: number of branches whose tail exceeded the threshold and that were solved again with slightly
         perturbed data. All candidates are evaluated on the original data, so the result stays exact.

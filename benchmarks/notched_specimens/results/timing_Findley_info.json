@@ -2,21 +2,35 @@
  "n_points": 120,
  "n_cases": 36,
  "machine": "Intel(R) Core(TM) i7-3930K CPU @ 3.20GHz",
+ "exact_cp": "1.0.0",
+ "exact_runs_largest_deviation": 6.661338147750939e-16,
  "platform": "Windows-10-10.0.18363-SP0",
  "python": "3.12.16",
  "numpy": "2.5.5",
  "pruning": {
   "FA": {
-   "branches": 1518,
-   "pruned_share": 0.5843214756258235,
-   "ms_per_point": 82.85040666038792,
-   "ms_per_point_no_pruning": 210.50343167347214
+   "points": 60,
+   "branches": 2160,
+   "not_dominated": 1518,
+   "pruned_share": 0.9722222222222222,
+   "branches_left_per_point": 1.0,
+   "settled_share": 1.0,
+   "branches_solved_per_point": 0.0,
+   "ms_per_point": 0.3017799999724957,
+   "ms_per_point_no_stop": 4.845683333345126,
+   "ms_per_point_no_pruning": 97.4413516666876
   },
   "FB": {
-   "branches": 494,
-   "pruned_share": 0.17004048582995956,
-   "ms_per_point": 49.0441649996986,
-   "ms_per_point_no_pruning": 59.58394333720207
+   "points": 60,
+   "branches": 2160,
+   "not_dominated": 494,
+   "pruned_share": 0.9722222222222222,
+   "branches_left_per_point": 1.0,
+   "settled_share": 1.0,
+   "branches_solved_per_point": 0.0,
+   "ms_per_point": 0.28529499995784136,
+   "ms_per_point_no_stop": 3.9666433333574482,
+   "ms_per_point_no_pruning": 27.3318199999873
   }
  }
 }

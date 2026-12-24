@@ -1,8 +1,9 @@
 """Canonical fatigue histories x special range tensors x frames, every case against the oracle.
 
-Usage: python structured.py KIND[,KIND] [rotations] [hist_step] [out.pkl]
+Usage: python structured.py KIND[,KIND] [rotations] [hist_step] [out.pkl] [offset]
   rotations: comma-separated among aligned, perm, rot45z, generic (default aligned,generic)
   hist_step: take every hist_step-th history (default 1: all, about 100 minutes for the six fast criteria)
+  offset: first history taken (default 0); offsets 0 to hist_step - 1 split the histories among processes
 """
 import pickle
 import sys
@@ -21,7 +22,7 @@ out_path = sys.argv[4] if len(sys.argv) > 4 else f"structured_{'_'.join(kinds)}.
 SD, SS, SW = 1e-3, 200.0, 200.0
 ROT = C.rotations()
 HIST = C.histories()
-hist_names = list(HIST)[::step]
+hist_names = list(HIST)[(int(sys.argv[5]) if len(sys.argv) > 5 else 0)::step]
 outs = []
 t0 = time.perf_counter()
 for kind in kinds:
@@ -50,6 +51,7 @@ for kind in kinds:
                     else:
                         M = (SD if primary == "D" else SW) * C.rot(Q2, R)
                         outs.append(H.run(kind, S, M, M, label=f"{rn}|{hn}|R={dn}|{rel}"))
+            print(f"  {kind} {rn} {hn}: {len(outs)} cases, {time.perf_counter() - tk:.0f}s", flush=True)
     print(f"{kind}: {len(outs) - n0} cases in {time.perf_counter() - tk:.0f}s", flush=True)
     with open(out_path, "wb") as fh:
         pickle.dump(outs, fh)

@@ -106,8 +106,8 @@ def _model_product_a(d: np.ndarray, S: np.ndarray, n: np.ndarray, T: np.ndarray)
     return rT[..., None] * grD + rD[..., None] * grT
 
 
-def _dominated(S: np.ndarray, counts: np.ndarray) -> np.ndarray:
-    """Mask (P, Nmax) of the load cases that are kept.
+def _dominated(S: np.ndarray, counts: np.ndarray, among: np.ndarray | None = None) -> np.ndarray:
+    """Mask (P, Nmax) of the load cases that are kept, out of all of them or of those in the mask ``among``.
 
     Case i is dropped when a kept case j has S_j - S_i positive semidefinite: sigma_nn of i then never exceeds that of j
     on any plane, so the branch of i can be the active one only where it ties with j. This is exact for every
@@ -116,14 +116,22 @@ def _dominated(S: np.ndarray, counts: np.ndarray) -> np.ndarray:
     """
     P, Nmax = S.shape[:2]
     valid = np.arange(Nmax)[None, :] < counts[:, None]
+    if among is not None:
+        valid = valid & among
     keep = np.zeros((P, Nmax), dtype=bool)
     tr = np.where(valid, np.trace(S, axis1=-2, axis2=-1), -np.inf)
     order = np.argsort(-tr, axis=1, kind="stable")
-    scale = np.maximum(np.abs(S).max(axis=(1, 2, 3)), 1e-300)
+    tol = 1e-12 * np.maximum(np.abs(S).max(axis=(1, 2, 3)), 1e-300)
     rows = np.arange(P)
-    for r in range(Nmax):
+    diag = np.einsum("pnkk->pnk", S)
+    for r in range(int(valid.sum(axis=1).max(initial=0))):  # the cases that are left out come last in the order
         i = order[:, r]
-        lam = np.linalg.eigvalsh(S - S[rows, i][:, None])[..., 0]  # smallest eigenvalue of S_j - S_i, (P, Nmax)
-        covered = (keep & (lam >= -1e-12 * scale[:, None])).any(axis=1)
+        # the smallest eigenvalue of S_j - S_i is at most its smallest diagonal entry: the eigenvalues are computed
+        # only for the kept cases j that pass on the diagonal
+        p, j = np.nonzero(keep & ((diag - diag[rows, i][:, None]).min(axis=2) >= -tol[:, None]))
+        covered = np.zeros(P, dtype=bool)
+        if p.size:
+            lam = np.linalg.eigvalsh(S[p, j] - S[p, i[p]])[:, 0]
+            covered[p[lam >= -tol[p]]] = True
         keep[rows, i] = valid[rows, i] & ~covered
     return keep

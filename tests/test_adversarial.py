@@ -1,4 +1,5 @@
-"""Edge cases from an adversarial campaign (2026-11-15): structured special tensors, extreme ratios, long histories.
+"""Edge cases from the adversarial campaigns (2026-11-15, 2026-12-23): structured special tensors, extreme ratios, long
+histories.
 
 Each test pins a failure of an earlier version against a closed form, an exact identity or a rigorous one-sided bound,
 so no reference solver is needed.
@@ -126,6 +127,20 @@ def test_dominant_stress_is_homogeneous(name):
     assert hi / 1e80 == pytest.approx(lo, rel=1e-9)
 
 
+@pytest.mark.parametrize("mode", ["I", "II"])
+@pytest.mark.parametrize("unit", [1e100, 1e150])
+def test_liu_in_absurd_units(mode, unit):
+    """Both ranges in units 1e100 or 1e150 times ordinary ones: the damage scales with their product. The Newton
+    step on the plane overflowed and left the damage 4e-8 low (campaign of 2026-12-23)."""
+    crit = ecp.LiuVSE(mode)
+    D, W = 1e-3 * GD, 200.0 * GW
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        ref = crit.critical_plane(None, D, W).damage
+        big = crit.critical_plane(None, unit * D, unit * W).damage
+    assert big / unit / unit == pytest.approx(ref, rel=1e-12)
+
+
 # ---------------------------------------------------------------- long histories
 def test_long_history_memory_is_bounded():
     """200 load cases with rotating principal axes (no branch can be pruned): the candidates of all branches were
@@ -191,3 +206,26 @@ def test_nearly_volumetric_strain_range(name, eps):
         else:
             rad /= 2
     assert best - r.damage <= 1e-12 * abs(best)
+
+
+# ---------------------------------------------------------------- strain range of rank one
+def test_rank_one_strain_range():
+    """Delta eps = e e^T, SWT, a box of tension and torsion in another frame: the resultants vanish identically and
+    the second solve can leave no root near the critical plane. Gauss-Newton then reaches it from a candidate far
+    away (40 degrees, a third of the maximum in the case of the campaign), so every candidate of such a branch is
+    refined, however low it ranks. Refining only the ones near the best missed about one frame in a hundred (seed 110
+    here, 0.8% low; 1.8e-3 in the campaign)."""
+    tt = lambda s, t: np.array([[s, t, 0.0], [t, 0.0, 0.0], [0.0, 0.0, 0.0]])
+    planes = sample_planes(40000)
+    crit = ecp.SmithWatsonTopper()
+    crit.stop_at_bound = False  # the branch bound settles these points without a polynomial
+    for seed in range(100, 120):
+        Q = rotation(seed)
+        Q2 = Q @ Q
+        S = [200.0 * Q @ X @ Q.T for X in (tt(1, 0.6), tt(-1, 0.6), tt(-1, -0.6), tt(1, -0.6))]
+        D = 1e-3 * Q2 @ np.diag([1.0, 0.0, 0.0]) @ Q2.T
+        r = crit.critical_plane(S, D)
+        assert r.resolved > 0
+        best = crit.objective(planes, S, D).max()
+        assert best - r.damage <= 1e-9 * abs(best), seed
+        assert abs(ecp.smith_watson_topper(S, D).damage - r.damage) <= 1e-12 * abs(best), seed

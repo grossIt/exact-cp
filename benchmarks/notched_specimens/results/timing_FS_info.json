@@ -2,33 +2,59 @@
  "n_points": 240,
  "n_cases": 36,
  "machine": "Intel(R) Core(TM) i7-3930K CPU @ 3.20GHz",
+ "exact_cp": "1.0.0",
+ "exact_runs_largest_deviation": 8.881784197001252e-16,
  "platform": "Windows-10-10.0.18363-SP0",
  "python": "3.12.16",
  "numpy": "2.5.5",
  "pruning": {
   "A1": {
-   "branches": 1518,
-   "pruned_share": 0.4426877470355731,
-   "ms_per_point": 54.43772833483914,
-   "ms_per_point_no_pruning": 102.53696000824372
+   "points": 60,
+   "branches": 2160,
+   "not_dominated": 1518,
+   "pruned_share": 0.9722222222222222,
+   "branches_left_per_point": 1.0,
+   "settled_share": 1.0,
+   "branches_solved_per_point": 0.0,
+   "ms_per_point": 0.3378516666392291,
+   "ms_per_point_no_stop": 2.9789633333469587,
+   "ms_per_point_no_pruning": 49.42915333334289
   },
   "A3": {
-   "branches": 1172,
-   "pruned_share": 0.0,
-   "ms_per_point": 94.51434332877398,
-   "ms_per_point_no_pruning": 94.72751999273896
+   "points": 60,
+   "branches": 2160,
+   "not_dominated": 1172,
+   "pruned_share": 0.9694444444444444,
+   "branches_left_per_point": 1.1,
+   "settled_share": 0.85,
+   "branches_solved_per_point": 0.25,
+   "ms_per_point": 1.2685316666951014,
+   "ms_per_point_no_stop": 3.0141133333017933,
+   "ms_per_point_no_pruning": 39.00028000001233
   },
   "B1": {
-   "branches": 494,
-   "pruned_share": 0.020242914979757054,
-   "ms_per_point": 32.509076657394566,
-   "ms_per_point_no_pruning": 33.01789166095356
+   "points": 60,
+   "branches": 2160,
+   "not_dominated": 494,
+   "pruned_share": 0.9722222222222222,
+   "branches_left_per_point": 1.0,
+   "settled_share": 1.0,
+   "branches_solved_per_point": 0.0,
+   "ms_per_point": 0.2982283333646289,
+   "ms_per_point_no_stop": 2.857014999972307,
+   "ms_per_point_no_pruning": 15.939646666690047
   },
   "B3": {
-   "branches": 240,
-   "pruned_share": 0.0,
-   "ms_per_point": 16.553749997789662,
-   "ms_per_point_no_pruning": 16.554208332672715
+   "points": 60,
+   "branches": 2160,
+   "not_dominated": 240,
+   "pruned_share": 0.9722222222222222,
+   "branches_left_per_point": 1.0,
+   "settled_share": 0.48333333333333334,
+   "branches_solved_per_point": 0.5166666666666667,
+   "ms_per_point": 2.009265000015148,
+   "ms_per_point_no_stop": 3.096058333358087,
+   "ms_per_point_no_pruning": 8.569294999991447
   }
  }
 }

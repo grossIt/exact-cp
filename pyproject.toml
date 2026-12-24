@@ -13,7 +13,7 @@ authors = [{ name = "Tommaso Grossi", email = "tommaso.grossi@santannapisa.it" }
 dependencies = ["numpy>=1.24"]
 keywords = ["multiaxial fatigue", "critical plane", "Fatemi-Socie", "Findley", "resultant"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",

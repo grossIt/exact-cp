@@ -138,8 +138,13 @@ def test_diagnostics():
     S, M = np.array([sym(rng) for _ in range(5)]), sym(rng)
     r = ecp.fatemi_socie(S, M, k=1.0, yield_strength=2.0)
     assert r.resultant_tail < 1e-10 and r.resolved == 0  # generic data: tail at rounding, no second solve
-    z = ecp.fatemi_socie(np.zeros((2, 3, 3)), M, k=1.0, yield_strength=2.0)  # S = 0: the resultant vanishes
+    solved = ecp.FatemiSocie(1.0, 2.0)
+    solved.stop_at_bound = False
+    z = solved.critical_plane(np.zeros((2, 3, 3)), M)  # S = 0: the resultant vanishes
     assert z.resolved >= 1
+    # by default that point is settled by the branch bound, without a polynomial: no diagnostics
+    z = ecp.fatemi_socie(np.zeros((2, 3, 3)), M, k=1.0, yield_strength=2.0)
+    assert z.resolved == 0 and z.resultant_tail == 0
     field = ecp.findley(np.stack([S, S]), np.stack([M, M]), k=0.3)
     assert field.resultant_tail.shape == (2,) and field[1].resolved == field.resolved[1]
 

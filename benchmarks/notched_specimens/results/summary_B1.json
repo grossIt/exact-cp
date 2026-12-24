@@ -25,10 +25,10 @@
  ],
  "angle_exact_sean_deg": 44.614499231346734,
  "seancp_same_pair": true,
- "n_candidates": 2675,
+ "n_candidates": 427,
  "notes": [],
- "t_exact_point_s": 0.04884934425354004,
- "t_scan_point_s": 0.5568835735321045,
+ "t_exact_point_s": 0.016207456588745117,
+ "t_scan_point_s": 1.0502502918243408,
  "coef": [
   [
    10.573893090594655,
